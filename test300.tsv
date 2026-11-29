@@ -1,0 +1,300 @@
+yo wave hello when i say go	wave	direct-varied
+come on wave your hand when i say go	wave	direct-varied
+alright wave today	wave	direct-varied
+so wave at us one time	wave	direct-varied
+hey you wave your hand today	wave	direct-varied
+well wave at us for me	wave	direct-varied
+ok wave hello real quick	wave	direct-varied
+ok wave your hand real quick	wave	direct-varied
+now then wave your hand real quick	wave	direct-varied
+so wave your hand already	wave	direct-varied
+come on wave for me	wave	direct-varied
+so wave your hand real quick	wave	direct-varied
+hey you duck your head would you	duck	direct-varied
+so duck low when i say go	duck	direct-varied
+now then duck your head when i say go	duck	direct-varied
+come on get down would you	duck	direct-varied
+now then duck already	duck	direct-varied
+alright duck down on three	duck	direct-varied
+come on get down for us	duck	direct-varied
+well duck low for me	duck	direct-varied
+hey you duck down real quick	duck	direct-varied
+yo duck low on three	duck	direct-varied
+listen duck low for me	duck	direct-varied
+yo duck low one time	duck	direct-varied
+so dance would you	dance	direct-varied
+listen show a dance when i say go	dance	direct-varied
+well dance would you	dance	direct-varied
+come on do a dance on three	dance	direct-varied
+now then dance will you	dance	direct-varied
+so dance would you	dance	direct-varied
+come on start dancing real quick	dance	direct-varied
+well dance for us one time	dance	direct-varied
+right dance for us will you	dance	direct-varied
+right do a dance when i say go	dance	direct-varied
+now then do a dance will you	dance	direct-varied
+now then show a dance on three	dance	direct-varied
+ok bow would you	bow	direct-varied
+come on bow down for us	bow	direct-varied
+so give a bow real quick	bow	direct-varied
+hey you do a bow when i say go	bow	direct-varied
+come on give a bow on three	bow	direct-varied
+well take a bow today	bow	direct-varied
+come on do a bow for me	bow	direct-varied
+so bow down for us	bow	direct-varied
+come on take a bow will you	bow	direct-varied
+now then bow real quick	bow	direct-varied
+ok do a bow on three	bow	direct-varied
+hey you do a bow on three	bow	direct-varied
+hey you stop it for us	stop	direct-varied
+hey you stop it for me	stop	direct-varied
+ok stop moving for us	stop	direct-varied
+ok stop it one time	stop	direct-varied
+so stop moving for us	stop	direct-varied
+right stop it will you	stop	direct-varied
+ok stop right there would you	stop	direct-varied
+come on stop moving on three	stop	direct-varied
+alright stop now when i say go	stop	direct-varied
+now then stop now one time	stop	direct-varied
+hey you stop today	stop	direct-varied
+now then stop right there already	stop	direct-varied
+quit waveing	abstain	negation300
+no more wave	abstain	negation300
+stop it with the waveing	abstain	negation300
+stop it with the waveing	abstain	negation300
+no more wave anymore	abstain	negation300
+no more wave anymore	abstain	negation300
+never wave	abstain	negation300
+no more duck anymore	abstain	negation300
+quit ducking	abstain	negation300
+no more duck anymore	abstain	negation300
+do not duck anymore	abstain	negation300
+don't duck	abstain	negation300
+no more duck anymore	abstain	negation300
+quit ducking	abstain	negation300
+quit ducking	abstain	negation300
+quit ducking	abstain	negation300
+do not dance	abstain	negation300
+never dance	abstain	negation300
+do not dance	abstain	negation300
+don't dance anymore	abstain	negation300
+do not dance anymore	abstain	negation300
+quit danceing	abstain	negation300
+never dance	abstain	negation300
+do not dance anymore	abstain	negation300
+never dance anymore	abstain	negation300
+stop it with the bowing	abstain	negation300
+no more bow anymore	abstain	negation300
+stop it with the bowing	abstain	negation300
+quit bowing	abstain	negation300
+never bow anymore	abstain	negation300
+quit bowing	abstain	negation300
+stop it with the bowing	abstain	negation300
+don't bow anymore	abstain	negation300
+no more bow	abstain	negation300
+no more bow	abstain	negation300
+halt and stop waving	stop	negation300
+enough stop bowing	stop	negation300
+enough stop waving	stop	negation300
+enough stop ducking	stop	negation300
+stop stop moving	stop	negation300
+enough stop dancing	stop	negation300
+stop stop waving	stop	negation300
+enough stop waving	stop	negation300
+stop stop ducking	stop	negation300
+ok stop dancing	stop	negation300
+please waave	wave	typos300
+can you wrve	wave	typos300
+wavve please	wave	typos300
+please waev	wave	typos300
+wve please	wave	typos300
+please waev	wave	typos300
+waave	wave	typos300
+wfve	wave	typos300
+do a wve	wave	typos300
+please waave	wave	typos300
+wavve please	wave	typos300
+wqve	wave	typos300
+duk please	duck	typos300
+duk now	duck	typos300
+do a dqck	duck	typos300
+dmck now	duck	typos300
+can you dck	duck	typos300
+dcck please	duck	typos300
+can you duk	duck	typos300
+dvck	duck	typos300
+dck	duck	typos300
+ducck please	duck	typos300
+can you duk	duck	typos300
+dukc now	duck	typos300
+can you dnce	dance	typos300
+dace now	dance	typos300
+please daance	dance	typos300
+daance	dance	typos300
+dannce	dance	typos300
+dnace	dance	typos300
+daance	dance	typos300
+can you dayce	dance	typos300
+dnace now	dance	typos300
+dacne now	dance	typos300
+dvnce	dance	typos300
+dnace	dance	typos300
+boow	bow	typos300
+bw now	bow	typos300
+byw please	bow	typos300
+boow	bow	typos300
+do a btw	bow	typos300
+do a bzw	bow	typos300
+bqw	bow	typos300
+bw now	bow	typos300
+bw	bow	typos300
+can you bpw	bow	typos300
+do a bwo	bow	typos300
+please bwo	bow	typos300
+sttop now	stop	typos300
+do a sttop	stop	typos300
+stpo now	stop	typos300
+stp please	stop	typos300
+sop please	stop	typos300
+can you stoop	stop	typos300
+sttop please	stop	typos300
+stp	stop	typos300
+can you stoop	stop	typos300
+seop now	stop	typos300
+please sotp	stop	typos300
+can you stsp	stop	typos300
+raise a hand in greeting	wave	paraphrase300
+show me your palm and move it side to side	wave	paraphrase300
+greet the crowd	wave	paraphrase300
+say hi without words	wave	paraphrase300
+hand up and wiggle it	wave	paraphrase300
+give everyone a hello	wave	paraphrase300
+move your hand back and forth up high	wave	paraphrase300
+signal hello to the audience	wave	paraphrase300
+put a hand up and sway it	wave	paraphrase300
+greet me properly	wave	paraphrase300
+hand in the air moving side to side	wave	paraphrase300
+say goodbye with one hand	wave	paraphrase300
+crouch like you mean it	duck	paraphrase300
+drop down fast	duck	paraphrase300
+heads down incoming	duck	paraphrase300
+make yourself small	duck	paraphrase300
+get under it	duck	paraphrase300
+dip your head and shoulders	duck	paraphrase300
+shrink down low	duck	paraphrase300
+avoid it by going low	duck	paraphrase300
+tuck down out of the way	duck	paraphrase300
+lower yourself quickly	duck	paraphrase300
+get below the line	duck	paraphrase300
+hunker down	duck	paraphrase300
+move to the music	dance	paraphrase300
+shake it a little	dance	paraphrase300
+get your groove on	dance	paraphrase300
+rhythm time lets go	dance	paraphrase300
+boogie down	dance	paraphrase300
+wiggle to the beat	dance	paraphrase300
+show your best moves	dance	paraphrase300
+two step for the crowd	dance	paraphrase300
+feel the rhythm and move	dance	paraphrase300
+party mode activate	dance	paraphrase300
+strut your stuff	dance	paraphrase300
+move like nobodys watching	dance	paraphrase300
+bend like the show just ended	bow	paraphrase300
+curtain call moment	bow	paraphrase300
+dip forward gracefully	bow	paraphrase300
+acknowledge the applause	bow	paraphrase300
+bend forward at the middle	bow	paraphrase300
+a performers bend please	bow	paraphrase300
+show some respect with a bend	bow	paraphrase300
+fold forward politely	bow	paraphrase300
+the thank you bend	bow	paraphrase300
+lean forward and down gracefully	bow	paraphrase300
+end of show bend	bow	paraphrase300
+dip your upper body forward	bow	paraphrase300
+thats enough	stop	paraphrase300
+hold still	stop	paraphrase300
+freeze in place	stop	paraphrase300
+no more moving	stop	paraphrase300
+cut it out	stop	paraphrase300
+enough of that	stop	paraphrase300
+stay right where you are	stop	paraphrase300
+halt all motion	stop	paraphrase300
+pause everything	stop	paraphrase300
+bring it to a halt	stop	paraphrase300
+cease and desist	stop	paraphrase300
+stand still right now	stop	paraphrase300
+feed the cat	abstain	paraphrase300
+open a window	abstain	paraphrase300
+close the book	abstain	paraphrase300
+light a candle	abstain	paraphrase300
+plant a tree	abstain	paraphrase300
+hey play the trumpet	abstain	unknown300
+fly a kite	abstain	unknown300
+do a cartwheel	abstain	unknown300
+i want you to jump up high	abstain	unknown300
+i want you to swim the river	abstain	unknown300
+i want you to play the trumpet	abstain	unknown300
+hey swim the river	abstain	unknown300
+hey sing a song	abstain	unknown300
+can you jump up high	abstain	unknown300
+can you jump up high	abstain	unknown300
+hey play the trumpet	abstain	unknown300
+can you do a cartwheel	abstain	unknown300
+can you jump up high	abstain	unknown300
+please paint the fence	abstain	unknown300
+can you spin around twice	abstain	unknown300
+hey swim the river	abstain	unknown300
+please jump up high	abstain	unknown300
+i want you to do a cartwheel	abstain	unknown300
+hey fly a kite	abstain	unknown300
+hey climb the ladder	abstain	unknown300
+please juggle oranges	abstain	unknown300
+swim the river	abstain	unknown300
+fly a kite	abstain	unknown300
+i want you to sing a song	abstain	unknown300
+jump up high	abstain	unknown300
+can you juggle oranges	abstain	unknown300
+climb the ladder	abstain	unknown300
+juggle oranges	abstain	unknown300
+climb the ladder	abstain	unknown300
+hey spin around twice	abstain	unknown300
+i want you to fly a kite	abstain	unknown300
+can you sing a song	abstain	unknown300
+jump up high	abstain	unknown300
+can you spin around twice	abstain	unknown300
+please juggle oranges	abstain	unknown300
+hey do a cartwheel	abstain	unknown300
+swim the river	abstain	unknown300
+can you paint the fence	abstain	unknown300
+i want you to climb the ladder	abstain	unknown300
+can you fly a kite	abstain	unknown300
+please paint the fence	abstain	unknown300
+hey juggle oranges	abstain	unknown300
+please jump up high	abstain	unknown300
+i want you to spin around twice	abstain	unknown300
+hey sing a song	abstain	unknown300
+i want you to sing a song	abstain	unknown300
+i want you to play the trumpet	abstain	unknown300
+please jump up high	abstain	unknown300
+i want you to do a cartwheel	abstain	unknown300
+can you spin around twice	abstain	unknown300
+duck and bow	abstain	mixed300
+dance and bow	abstain	mixed300
+wave and dance	abstain	mixed300
+dance and duck	abstain	mixed300
+wave and dance	abstain	mixed300
+bow and dance	abstain	mixed300
+dance and duck	abstain	mixed300
+bow and dance	abstain	mixed300
+dance and wave	abstain	mixed300
+wave and bow	abstain	mixed300
+dance?	dance	mixed300
+dance?	dance	mixed300
+...wave	wave	mixed300
+dance...	dance	mixed300
+dance...	dance	mixed300
+wave!!	wave	mixed300
+STOP	stop	mixed300
+duck!!	duck	mixed300
+...bow	bow	mixed300
+duck?	duck	mixed300
