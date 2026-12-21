@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>THE COUNCIL IN 3D — Babylon rebuild — Heptagon × ¬ × Roc</title>
+<title>Council in 3D · Compare voting and veto rules</title>
+<meta name="description" content="Try a phrase and compare four decision rules. Check correct, wrong and missed actions on 300 labeled examples.">
 <style>
   :root{ --ink:#e8e4f5; --dim:#9a8fc0; --vio:#8b5cf6; --sky:#38bdf8; --grn:#34d399; --amb:#fbbf24; --fux:#e879f9; }
   *{ box-sizing:border-box; }
   html,body{ margin:0; height:100%; background:#07040d; }
   body{ color:var(--ink); font:14px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif; overflow:hidden; }
-  #scene{ position:fixed; inset:0; width:100%; height:100%; touch-action:none; display:block; }
+  #scene{ position:fixed; top:0; left:360px; width:calc(100% - 360px); height:100%; touch-action:none; display:block; }
   .hud{ position:fixed; z-index:5; }
   #panel{ top:14px; left:14px; width:342px; max-height:calc(100vh - 28px); overflow:auto; background:rgba(13,8,26,.88); border:1px solid #3b2a63; border-radius:14px; padding:14px 16px; }
   h1{ font-size:19px; margin:0 0 2px; letter-spacing:.4px; }
@@ -33,20 +34,26 @@
   #credit{ right:14px; bottom:12px; text-align:right; font-size:11.5px; color:var(--dim); max-width:360px; }
   .lg{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
   #fallback{ display:none; position:fixed; inset:0; z-index:4; background:radial-gradient(120% 90% at 50% 0%, #241546 0%, #0d0820 55%, #07040d 100%); }
-  @media (max-width: 560px){
-    #panel{ left:8px; right:8px; width:auto; top:auto; bottom:8px; max-height:38vh; padding:10px 12px; }
+  #shields{ display:grid; grid-template-columns:1fr 1fr; }
+  #shields button{ padding:7px 4px; }
+  #panel{ scrollbar-color:#63518c transparent; }
+  @media (max-width: 820px){
+    #scene{ left:0; width:100%; height:44vh; height:44dvh; }
+    #panel{ left:8px; right:8px; width:auto; top:auto; bottom:8px; height:55vh; height:calc(56dvh - 8px); max-height:none; padding:10px 12px; }
     h1{ font-size:16px; }
     #credit{ display:none; }
   }
+  body.text-mode #panel{ inset:12px; width:auto; max-width:620px; margin:auto; height:auto; max-height:calc(100% - 24px); }
+  body.text-mode #credit, body.text-mode #scene{ display:none; }
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
+<canvas aria-label="Visualization of votes listed in the control panel" id="scene"></canvas>
 <div id="fallback"></div>
 
 <div class="hud" id="panel">
   <h1>THE COUNCIL <span class="n">IN 3D</span></h1>
-  <p class="sub">Seven real language engines + the ¬ symbol seat, voting in space. Heptagon × Babylon.js × Roc restraint. Every number below was measured on the same 300-phrase judge set — nothing on this page is a guess.</p>
+  <p class="sub">Try a phrase, then switch voting rules. The scores below come from 300 labeled rows with 252 distinct phrases. The 24-phrase demo is scored separately.</p>
 
   <div class="row" id="shields">
     <button data-shield="council" class="on">Council of 7</button>
@@ -54,24 +61,25 @@
     <button data-shield="rocveto">+ Roc veto</button>
     <button data-shield="hybrid2">Hybrid2</button>
   </div>
-  <div class="shieldstats" id="shieldStats"></div>
 
   <div class="row">
-    <input id="phrase" type="text" value="don't dance" maxlength="80">
+    <input aria-label="Phrase to classify" id="phrase" type="text" value="don't dance" maxlength="80">
     <button id="classify">Classify</button>
   </div>
+  <div id="verdict" aria-live="polite">Verdict: <b>—</b></div>
   <div class="row">
-    <button id="flip">▶ Run the FLIP — “don't dance”</button>
-    <button id="gauntlet">▶ GAUNTLET — 24-phrase storm</button>
+    <button id="flip">Try “don’t dance”</button>
+    <button id="gauntlet">Run 24 examples</button>
   </div>
 
-  <div id="verdict">Verdict: <b>—</b></div>
+  <div class="shieldstats" id="shieldStats"></div>
+  <div id="gauntletOut" role="status"></div>
   <div id="votes"></div>
-  <div id="gauntletOut"></div>
   <div id="perf">engine: starting…</div>
 
   <div class="receipt" id="receipt">
-    Receipts: council mirrors verified vs the real engines (6× 300/300, Uiua 271/300 — disclosed) · ¬ mirror 300/300 vs real BQN+¬ · Roc seat = JS mirror of the Roc rules, parity 300/300 vs the Roc binary · shield stats measured 2026-11-24 in sim_far.mjs on the full 300. Engine: Babylon.js 9, tree-shaken and vendored INTO this file (1.92 MB of the 8.93 MB full build) — plays offline from a double-click. Finish: Babylon glow layer + bloom pipeline + ACES tone mapping, built into the engine. The 3D is presentation; the verdicts are the measured models, live.
+    The votes come from JavaScript versions of the original classifiers. Reported native agreement was 300/300 for six and 271/300 for Uiua. A wrong action is an incorrect vote to act. A missed action is an incorrect abstention. Compare both in the <a href="https://github.com/kylelloyd63-star/council-in-3d#reproduce-the-comparison" style="color:#7dd3fc">reproduction guide</a>.<br>
+    Rendering by Babylon.js 9.38.0 · Apache-2.0 · Copyright 2023 The Babylon.js team. Notices and terms are included in this file.
   </div>
 </div>
 
@@ -82,9 +90,122 @@
   <span class="lg" style="background:#34d399"></span>bow
   <span class="lg" style="background:#f5f2ff"></span>stop
   <span class="lg" style="background:#4c3685"></span>abstain<br>
-  Dripstatic Studios — the council is the game. No character was harmed (or drawn).
+  © Dripstatic Studios LLC · All rights reserved
 </div>
 
+<!--
+Babylon.js 9.38.0, Apache License 2.0
+Dripstatic Studios bundled a tree-shaken, minified subset of the engine into
+this file. The following notices describe the upstream package, including
+optional components. This demo uses a subset of that package.
+
+Babylon.js
+Copyright 2023 The Babylon.js team
+
+The following components are included in this package:
+
+Draco Compression [v1.5.6](https://github.com/google/draco/tree/1.5.6)
+https://github.com/google/draco
+Licensed under the Apache 2.0 License
+
+Basis transcoder
+Copyright 2024 The Khronos Group (https://www.khronos.org/),
+Licensed under the Apache 2.0 license.
+
+GLSLang [v11.8.0](https://github.com/KhronosGroup/glslang/releases/tag/11.8.0)
+Copyright 2024 The Khronos Group (https://www.khronos.org/),
+Licensed under the Apache 2.0 license.
+
+TWGSL (https://github.com/BabylonJS/twgsl)
+Copyright 20221-2024 The Babylon.js team
+Licensed under the Apache 2.0 License
+
+meshoptimizer (https://github.com/zeux/meshoptimizer)
+Copyright (c) 2016-2026 Arseny Kapoulkine
+Licensed under the MIT License
+
+# Apache License 2.0 (Apache)
+
+Apache License
+Version 2.0, January 2004
+<http://www.apache.org/licenses/>
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+## Definitions
+
+"License" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.
+
+"Licensor" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.
+
+"Legal Entity" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.
+
+"You" (or "Your") shall mean an individual or Legal Entity exercising permissions granted by this License.
+
+"Source" form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.
+
+"Object" form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.
+
+"Work" shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work (an example is provided in the Appendix below).
+
+"Derivative Works" shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.
+
+"Contribution" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, "submitted" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as "Not a Contribution."
+
+"Contributor" shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.
+
+## Grant of Copyright License
+
+Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.
+
+## Grant of Patent License
+
+Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.
+
+## Redistribution
+
+You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:
+
+1. You must give any other recipients of the Work or Derivative Works a copy of this License; and
+
+2. You must cause any modified files to carry prominent notices stating that You changed the files; and
+
+3. You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and
+
+4. If the Work includes a "NOTICE" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License.
+
+You may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.
+
+## Submission of Contributions
+
+Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.
+
+## Trademarks
+
+This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.
+
+## Disclaimer of Warranty
+
+Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.
+
+## Limitation of Liability
+
+In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.
+
+## Accepting Warranty or Additional Liability
+
+While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.
+
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
 <script>var BABYLON=(()=>{var Eh=Object.defineProperty;var EN=Object.getOwnPropertyDescriptor;var bN=Object.getOwnPropertyNames;var IN=Object.prototype.hasOwnProperty;var k=(r,e,t)=>()=>{if(t)throw t[0];try{return r&&(e=r(r=0)),e}catch(i){throw t=[i],i}};var Xe=(r,e)=>{for(var t in e)Eh(r,t,{get:e[t],enumerable:!0})},AN=(r,e,t,i)=>{if(e&&typeof e=="object"||typeof e=="function")for(let s of bN(e))!IN.call(r,s)&&s!==t&&Eh(r,s,{get:()=>e[s],enumerable:!(i=EN(e,s))||i.enumerable});return r};var yN=r=>AN(Eh({},"__esModule",{value:!0}),r);var RN,bh,Ih,le,si=k(()=>{RN=typeof WeakRef<"u",bh=class{constructor(e,t=!1,i,s){this.initialize(e,t,i,s)}initialize(e,t=!1,i,s){return this.mask=e,this.skipNextObservers=t,this.target=i,this.currentTarget=s,this}},Ih=class{constructor(e,t,i=null){this.callback=e,this.mask=t,this.scope=i,this._willBeUnregistered=!1,this.unregisterOnNextCall=!1,this._remove=null}remove(e=!1){this._remove&&this._remove(e)}},le=class r{static FromPromise(e,t){let i=new r;return e.then(s=>{i.notifyObservers(s)}).catch(s=>{if(t)t.notifyObservers(s);else throw s}),i}get observers(){return this._observers}constructor(e,t=!1){this.notifyIfTriggered=t,this._observers=new Array,this._numObserversMarkedAsDeleted=0,this._hasNotified=!1,this._eventState=new bh(0),e&&(this._onObserverAdded=e)}add(e,t=-1,i=!1,s=null,n=!1){if(!e)return null;let a=new Ih(e,t,s);a.unregisterOnNextCall=n,i?this._observers.unshift(a):this._observers.push(a),this._onObserverAdded&&this._onObserverAdded(a),this._hasNotified&&this.notifyIfTriggered&&this.notifyObserver(a,this._lastNotifiedValue);let o=RN?new WeakRef(this):{deref:()=>this};return a._remove=(l=!1)=>{let c=o.deref();c&&(l?c.remove(a):c._remove(a))},a}addOnce(e){return this.add(e,void 0,void 0,void 0,!0)}remove(e){return e?(e._remove=null,this._observers.indexOf(e)!==-1?(this._deferUnregister(e),!0):!1):!1}removeCallback(e,t){for(let i=0;i<this._observers.length;i++){let s=this._observers[i];if(!s._willBeUnregistered&&s.callback===e&&(!t||t===s.scope))return this._deferUnregister(s),!0}return!1}_deferUnregister(e){e._willBeUnregistered||(this._numObserversMarkedAsDeleted++,e.unregisterOnNextCall=!1,e._willBeUnregistered=!0,setTimeout(()=>{this._remove(e)},0))}_remove(e,t=!0){if(!e)return!1;let i=this._observers.indexOf(e);return i!==-1?(t&&this._numObserversMarkedAsDeleted--,this._observers.splice(i,1),!0):!1}makeObserverTopPriority(e){this._remove(e,!1),this._observers.unshift(e)}makeObserverBottomPriority(e){this._remove(e,!1),this._observers.push(e)}notifyObservers(e,t=-1,i,s,n){if(this.notifyIfTriggered&&(this._hasNotified=!0,this._lastNotifiedValue=e),!this._observers.length)return!0;let a=this._eventState;a.mask=t,a.target=i,a.currentTarget=s,a.skipNextObservers=!1,a.lastReturnValue=e,a.userInfo=n;for(let o of this._observers)if(!o._willBeUnregistered&&(o.mask&t&&(o.unregisterOnNextCall&&this._deferUnregister(o),o.scope?a.lastReturnValue=o.callback.apply(o.scope,[e,a]):a.lastReturnValue=o.callback(e,a)),a.skipNextObservers))return!1;return!0}notifyObserver(e,t,i=-1){if(this.notifyIfTriggered&&(this._hasNotified=!0,this._lastNotifiedValue=t),e._willBeUnregistered)return;let s=this._eventState;s.mask=i,s.skipNextObservers=!1,e.unregisterOnNextCall&&this._deferUnregister(e),e.callback(t,s)}hasObservers(){return this._observers.length-this._numObserversMarkedAsDeleted>0}clear(){for(;this._observers.length;){let e=this._observers.pop();e&&(e._remove=null)}this._onObserverAdded=null,this._numObserversMarkedAsDeleted=0,this.cleanLastNotifiedState()}cleanLastNotifiedState(){this._hasNotified=!1,this._lastNotifiedValue=void 0}clone(){let e=new r;return e._observers=this._observers.slice(0),e}hasSpecificMask(e=-1){for(let t of this._observers)if(t.mask&e||t.mask===e)return!0;return!1}}});var er=k(()=>{si()});var fl,YT=k(()=>{fl=class{get wrapU(){return this._cachedWrapU}set wrapU(e){this._cachedWrapU=e}get wrapV(){return this._cachedWrapV}set wrapV(e){this._cachedWrapV=e}get wrapR(){return this._cachedWrapR}set wrapR(e){this._cachedWrapR=e}get anisotropicFilteringLevel(){return this._cachedAnisotropicFilteringLevel}set anisotropicFilteringLevel(e){this._cachedAnisotropicFilteringLevel=e}get comparisonFunction(){return this._comparisonFunction}set comparisonFunction(e){this._comparisonFunction=e}get useMipMaps(){return this._useMipMaps}set useMipMaps(e){this._useMipMaps=e}constructor(){this.samplingMode=-1,this._useMipMaps=!0,this._cachedWrapU=null,this._cachedWrapV=null,this._cachedWrapR=null,this._cachedAnisotropicFilteringLevel=null,this._comparisonFunction=0}setParameters(e=1,t=1,i=1,s=1,n=2,a=0){return this._cachedWrapU=e,this._cachedWrapV=t,this._cachedWrapR=i,this._cachedAnisotropicFilteringLevel=s,this.samplingMode=n,this._comparisonFunction=a,this}compareSampler(e){return this._cachedWrapU===e._cachedWrapU&&this._cachedWrapV===e._cachedWrapV&&this._cachedWrapR===e._cachedWrapR&&this._cachedAnisotropicFilteringLevel===e._cachedAnisotropicFilteringLevel&&this.samplingMode===e.samplingMode&&this._comparisonFunction===e._comparisonFunction&&this._useMipMaps===e._useMipMaps}}});var KT,Vt,tr=k(()=>{er();YT();(function(r){r[r.Unknown=0]="Unknown",r[r.Url=1]="Url",r[r.Temp=2]="Temp",r[r.Raw=3]="Raw",r[r.Dynamic=4]="Dynamic",r[r.RenderTarget=5]="RenderTarget",r[r.MultiRenderTarget=6]="MultiRenderTarget",r[r.Cube=7]="Cube",r[r.CubeRaw=8]="CubeRaw",r[r.CubePrefiltered=9]="CubePrefiltered",r[r.Raw3D=10]="Raw3D",r[r.Raw2DArray=11]="Raw2DArray",r[r.DepthStencil=12]="DepthStencil",r[r.CubeRawRGBD=13]="CubeRawRGBD",r[r.Depth=14]="Depth",r[r.External=15]="External"})(KT||(KT={}));Vt=class r extends fl{get useMipMaps(){return this._useMipMaps===null?this.generateMipMaps:this._useMipMaps}set useMipMaps(e){this._useMipMaps=e}get uniqueId(){return this._uniqueId}_setUniqueId(e){this._uniqueId=e}getEngine(){return this._engine}get source(){return this._source}constructor(e,t,i=!1){super(),this.isReady=!1,this.isCube=!1,this.is3D=!1,this.is2DArray=!1,this.isMultiview=!1,this.url="",this.generateMipMaps=!1,this._useMipMaps=null,this.mipLevelCount=1,this.samples=0,this.type=-1,this.format=-1,this.onLoadedObservable=new le,this.onErrorObservable=new le,this._loadError=null,this.onRebuildCallback=null,this.width=0,this.height=0,this.depth=0,this.baseWidth=0,this.baseHeight=0,this.baseDepth=0,this.invertY=!1,this._invertVScale=!1,this._associatedChannel=-1,this._source=0,this._buffer=null,this._bufferView=null,this._bufferViewArray=null,this._bufferViewArrayArray=null,this._size=0,this._extension="",this._files=null,this._workingCanvas=null,this._workingContext=null,this._cachedCoordinatesMode=null,this._isDisabled=!1,this._compression=null,this._sphericalPolynomial=null,this._sphericalPolynomialPromise=null,this._sphericalPolynomialComputed=!1,this._lodGenerationScale=0,this._lodGenerationOffset=0,this._useSRGBBuffer=!1,this._creationFlags=0,this._lodTextureHigh=null,this._lodTextureMid=null,this._lodTextureLow=null,this._isRGBD=!1,this._linearSpecularLOD=!1,this._irradianceTexture=null,this._hardwareTexture=null,this._maxLodLevel=null,this._references=1,this._gammaSpace=null,this._premulAlpha=!1,this._dynamicTextureSource=null,this._autoMSAAManagement=!1,this._engine=e,this._source=t,this._uniqueId=r._Counter++,i||(this._hardwareTexture=e._createHardwareTexture())}incrementReferences(){this._references++}_setError(e,t){this._loadError={message:e,exception:t},this.onErrorObservable.notifyObservers(this._loadError)}updateSize(e,t,i=1){this._engine.updateTextureDimensions(this,e,t,i),this.width=e,this.height=t,this.depth=i,this.baseWidth=e,this.baseHeight=t,this.baseDepth=i,this._size=e*t*i}_rebuild(){if(this.isReady=!1,this._cachedCoordinatesMode=null,this._cachedWrapU=null,this._cachedWrapV=null,this._cachedWrapR=null,this._cachedAnisotropicFilteringLevel=null,this.onRebuildCallback){let t=this.onRebuildCallback(this),i=s=>{s._swapAndDie(this,!1),this.isReady=t.isReady};t.isAsync?t.proxy.then(i):i(t.proxy);return}let e;switch(this.source){case 2:break;case 1:e=this._engine.createTexture(this._originalUrl??this.url,!this.generateMipMaps,this.invertY,null,this.samplingMode,t=>{t._swapAndDie(this,!1),this.isReady=!0},null,this._buffer,void 0,this.format,this._extension,void 0,void 0,void 0,this._useSRGBBuffer);return;case 3:if(e=this._engine.createRawTexture(this._bufferView,this.baseWidth,this.baseHeight,this.format,this.generateMipMaps,this.invertY,this.samplingMode,this._compression,this.type,this._creationFlags,this._useSRGBBuffer,this.mipLevelCount),e._swapAndDie(this,!1),this._bufferViewArray)for(let t=0;t<this._bufferViewArray.length;t++){let i=this._bufferViewArray[t];i&&this._engine.updateRawTexture(this,i,this.format,this.invertY,this._compression,this.type,this._useSRGBBuffer,t)}this.isReady=!0;break;case 10:e=this._engine.createRawTexture3D(this._bufferView,this.baseWidth,this.baseHeight,this.baseDepth,this.format,this.generateMipMaps,this.invertY,this.samplingMode,this._compression,this.type),e._swapAndDie(this,!1),this.isReady=!0;break;case 11:if(e=this._engine.createRawTexture2DArray(this._bufferView,this.baseWidth,this.baseHeight,this.baseDepth,this.format,this.generateMipMaps,this.invertY,this.samplingMode,this._compression,this.type,this._creationFlags,this.mipLevelCount),e._swapAndDie(this,!1),this._bufferViewArray)for(let t=0;t<this._bufferViewArray.length;t++){let i=this._bufferViewArray[t];i&&this._engine.updateRawTexture2DArray(this,i,this.format,this.invertY,this._compression,this.type,t)}this.isReady=!0;break;case 4:e=this._engine.createDynamicTexture(this.baseWidth,this.baseHeight,this.generateMipMaps,this.samplingMode),e._swapAndDie(this,!1),this._dynamicTextureSource&&this._engine.updateDynamicTexture(this,this._dynamicTextureSource,this.invertY,this._premulAlpha,this.format,!0);break;case 7:e=this._engine.createCubeTexture(this.url,null,this._files,!this.generateMipMaps,()=>{e._swapAndDie(this,!1),this.isReady=!0},null,this.format,this._extension,!1,0,0,null,void 0,this._useSRGBBuffer,ArrayBuffer.isView(this._buffer)?this._buffer:null);return;case 8:e=this._engine.createRawCubeTexture(this._bufferViewArray,this.width,this._originalFormat??this.format,this.type,this.generateMipMaps,this.invertY,this.samplingMode,this._compression),e._swapAndDie(this,!1),this.isReady=!0;break;case 13:return;case 9:e=this._engine.createPrefilteredCubeTexture(this.url,null,this._lodGenerationScale,this._lodGenerationOffset,t=>{t&&t._swapAndDie(this,!1),this.isReady=!0},null,this.format,this._extension,void 0,ArrayBuffer.isView(this._buffer)?this._buffer:null),e._sphericalPolynomial=this._sphericalPolynomial;return;case 12:case 14:break;case 15:break}}_swapAndDie(e,t=!0){this._hardwareTexture?.setUsage(e._source,this.generateMipMaps,this.is2DArray,this.isCube,this.is3D,this.width,this.height,this.depth),e._hardwareTexture=this._hardwareTexture,e._setUniqueId(r._Counter++),t&&(e._isRGBD=this._isRGBD),this._lodTextureHigh&&(e._lodTextureHigh&&e._lodTextureHigh.dispose(),e._lodTextureHigh=this._lodTextureHigh),this._lodTextureMid&&(e._lodTextureMid&&e._lodTextureMid.dispose(),e._lodTextureMid=this._lodTextureMid),this._lodTextureLow&&(e._lodTextureLow&&e._lodTextureLow.dispose(),e._lodTextureLow=this._lodTextureLow),this._irradianceTexture&&(e._irradianceTexture&&e._irradianceTexture.dispose(),e._irradianceTexture=this._irradianceTexture);let i=this._engine.getLoadedTexturesCache(),s=i.indexOf(this);s!==-1&&i.splice(s,1),s=i.indexOf(e),s===-1&&i.push(e)}dispose(){this._references--,this._references===0&&(this.onLoadedObservable.clear(),this.onErrorObservable.clear(),this._engine._releaseTexture(this),this._hardwareTexture=null,this._dynamicTextureSource=null)}};Vt._Counter=0});var Me,Ft=k(()=>{er();Me=class{static get LastCreatedEngine(){return this.Instances.length===0?null:this.Instances[this.Instances.length-1]}static get LastCreatedScene(){return this._LastCreatedScene}};Me.Instances=[];Me.OnEnginesDisposedObservable=new le;Me._LastCreatedScene=null;Me.UseFallbackTexture=!0;Me.FallbackTexture=""});var re,ot=k(()=>{re=class r{static _CheckLimit(e,t){let i=r._LogLimitOutputs[e];return i?i.current++:(i={limit:t,current:1},r._LogLimitOutputs[e]=i),i.current<=i.limit}static _GenerateLimitMessage(e,t=1){let i=r._LogLimitOutputs[e];if(!i||!r.MessageLimitReached)return;let s=this._Levels[t];i.current===i.limit&&r[s.name](r.MessageLimitReached.replace(/%LIMIT%/g,""+i.limit).replace(/%TYPE%/g,s.name??""))}static _AddLogEntry(e){r._LogCache=e+r._LogCache,r.OnNewCacheEntry&&r.OnNewCacheEntry(e)}static _FormatMessage(e){let t=s=>s<10?"0"+s:""+s,i=new Date;return"["+t(i.getHours())+":"+t(i.getMinutes())+":"+t(i.getSeconds())+"]: "+e}static _LogDisabled(e,t){}static _LogEnabled(e=1,t,i){let s=Array.isArray(t)?t[0]:t;if(i!==void 0&&!r._CheckLimit(s,i))return;let n=r._FormatMessage(s),a=this._Levels[e],o=Array.isArray(t)?t.slice(1):[];a.logFunc&&a.logFunc("BJS - "+n,...o);let l=`<div style='color:${a.color}'>${n}</div><br>`;r._AddLogEntry(l),r._GenerateLimitMessage(s,e)}static get LogCache(){return r._LogCache}static ClearLogCache(){r._LogCache="",r._LogLimitOutputs={},r.errorsCount=0}static set LogLevels(e){r.Log=r._LogDisabled,r.Warn=r._LogDisabled,r.Error=r._LogDisabled;let t=[r.MessageLogLevel,r.WarningLogLevel,r.ErrorLogLevel];for(let i of t)if((e&i)===i){let s=this._Levels[i];r[s.name]=r._LogEnabled.bind(r,i)}}};re.NoneLogLevel=0;re.MessageLogLevel=1;re.WarningLogLevel=2;re.ErrorLogLevel=4;re.AllLogLevel=7;re.MessageLimitReached="Too many %TYPE%s (%LIMIT%), no more %TYPE%s will be reported for this message.";re._LogCache="";re._LogLimitOutputs={};re._Levels=[{},{color:"white",logFunc:console.log,name:"Log"},{color:"orange",logFunc:console.warn,name:"Warn"},{},{color:"red",logFunc:console.error,name:"Error"}];re.errorsCount=0;re.Log=re._LogEnabled.bind(re,re.MessageLogLevel);re.Warn=re._LogEnabled.bind(re,re.WarningLogLevel);re.Error=re._LogEnabled.bind(re,re.ErrorLogLevel)});var T,oe=k(()=>{T=class r{static GetShadersRepository(e=0){return e===0?r.ShadersRepository:r.ShadersRepositoryWGSL}static GetShadersStore(e=0){return e===0?r.ShadersStore:r.ShadersStoreWGSL}static GetIncludesShadersStore(e=0){return e===0?r.IncludesShadersStore:r.IncludesShadersStoreWGSL}};T.ShadersRepository="src/Shaders/";T.ShadersStore={};T.IncludesShadersStore={};T.ShadersRepositoryWGSL="src/ShadersWGSL/";T.ShadersStoreWGSL={};T.IncludesShadersStoreWGSL={}});function qt(){return typeof window<"u"}function ts(){return typeof navigator<"u"}function is(){return typeof document<"u"}function hl(r){let e="",t=r.firstChild;for(;t;)t.nodeType===3&&(e+=t.textContent),t=t.nextSibling;return e}var Dr=k(()=>{});var ul,jT=k(()=>{ul=class{constructor(){this._valueCache={},this.vertexCompilationError=null,this.fragmentCompilationError=null,this.programLinkError=null,this.programValidationError=null,this._isDisposed=!1}get isAsync(){return this.isParallelCompiled}get isReady(){return this.program?this.isParallelCompiled?this.engine._isRenderingStateCompiled(this):!0:!1}_handlesSpectorRebuildCallback(e){e&&this.program&&e(this.program)}setEngine(e){this.engine=e}_fillEffectInformation(e,t,i,s,n,a,o,l){let c=this.engine;if(c.supportsUniformBuffers)for(let u in t)e.bindUniformBlock(u,t[u]);this.engine.getUniforms(this,i).forEach((u,m)=>{s[i[m]]=u}),this._uniforms=s;let h;for(h=0;h<n.length;h++)e.getUniform(n[h])==null&&!c._gl?.isContextLost()&&(delete a[n[h]],n.splice(h,1),h--);n.forEach((u,m)=>{a[u]=m});for(let u of c.getAttributes(this,o))l.push(u)}dispose(){this._uniforms={},this._isDisposed=!0}_cacheMatrix(e,t){let i=this._valueCache[e],s=t.updateFlag;return i!==void 0&&i===s?!1:(this._valueCache[e]=s,!0)}_cacheFloat2(e,t,i){let s=this._valueCache[e];if(!s||s.length!==2)return s=[t,i],this._valueCache[e]=s,!0;let n=!1;return s[0]!==t&&(s[0]=t,n=!0),s[1]!==i&&(s[1]=i,n=!0),n}_cacheFloat3(e,t,i,s){let n=this._valueCache[e];if(!n||n.length!==3)return n=[t,i,s],this._valueCache[e]=n,!0;let a=!1;return n[0]!==t&&(n[0]=t,a=!0),n[1]!==i&&(n[1]=i,a=!0),n[2]!==s&&(n[2]=s,a=!0),a}_cacheFloat4(e,t,i,s,n){let a=this._valueCache[e];if(!a||a.length!==4)return a=[t,i,s,n],this._valueCache[e]=a,!0;let o=!1;return a[0]!==t&&(a[0]=t,o=!0),a[1]!==i&&(a[1]=i,o=!0),a[2]!==s&&(a[2]=s,o=!0),a[3]!==n&&(a[3]=n,o=!0),o}setInt(e,t){let i=this._valueCache[e];i!==void 0&&i===t||this.engine.setInt(this._uniforms[e],t)&&(this._valueCache[e]=t)}setInt2(e,t,i){this._cacheFloat2(e,t,i)&&(this.engine.setInt2(this._uniforms[e],t,i)||(this._valueCache[e]=null))}setInt3(e,t,i,s){this._cacheFloat3(e,t,i,s)&&(this.engine.setInt3(this._uniforms[e],t,i,s)||(this._valueCache[e]=null))}setInt4(e,t,i,s,n){this._cacheFloat4(e,t,i,s,n)&&(this.engine.setInt4(this._uniforms[e],t,i,s,n)||(this._valueCache[e]=null))}setIntArray(e,t){this._valueCache[e]=null,this.engine.setIntArray(this._uniforms[e],t)}setIntArray2(e,t){this._valueCache[e]=null,this.engine.setIntArray2(this._uniforms[e],t)}setIntArray3(e,t){this._valueCache[e]=null,this.engine.setIntArray3(this._uniforms[e],t)}setIntArray4(e,t){this._valueCache[e]=null,this.engine.setIntArray4(this._uniforms[e],t)}setUInt(e,t){let i=this._valueCache[e];i!==void 0&&i===t||this.engine.setUInt(this._uniforms[e],t)&&(this._valueCache[e]=t)}setUInt2(e,t,i){this._cacheFloat2(e,t,i)&&(this.engine.setUInt2(this._uniforms[e],t,i)||(this._valueCache[e]=null))}setUInt3(e,t,i,s){this._cacheFloat3(e,t,i,s)&&(this.engine.setUInt3(this._uniforms[e],t,i,s)||(this._valueCache[e]=null))}setUInt4(e,t,i,s,n){this._cacheFloat4(e,t,i,s,n)&&(this.engine.setUInt4(this._uniforms[e],t,i,s,n)||(this._valueCache[e]=null))}setUIntArray(e,t){this._valueCache[e]=null,this.engine.setUIntArray(this._uniforms[e],t)}setUIntArray2(e,t){this._valueCache[e]=null,this.engine.setUIntArray2(this._uniforms[e],t)}setUIntArray3(e,t){this._valueCache[e]=null,this.engine.setUIntArray3(this._uniforms[e],t)}setUIntArray4(e,t){this._valueCache[e]=null,this.engine.setUIntArray4(this._uniforms[e],t)}setArray(e,t){this._valueCache[e]=null,this.engine.setArray(this._uniforms[e],t)}setArray2(e,t){this._valueCache[e]=null,this.engine.setArray2(this._uniforms[e],t)}setArray3(e,t){this._valueCache[e]=null,this.engine.setArray3(this._uniforms[e],t)}setArray4(e,t){this._valueCache[e]=null,this.engine.setArray4(this._uniforms[e],t)}setMatrices(e,t){t&&(this._valueCache[e]=null,this.engine.setMatrices(this._uniforms[e],t))}setMatrix(e,t){this._cacheMatrix(e,t)&&(this.engine.setMatrices(this._uniforms[e],t.asArray())||(this._valueCache[e]=null))}setMatrix3x3(e,t){this._valueCache[e]=null,this.engine.setMatrix3x3(this._uniforms[e],t)}setMatrix2x2(e,t){this._valueCache[e]=null,this.engine.setMatrix2x2(this._uniforms[e],t)}setFloat(e,t){let i=this._valueCache[e];i!==void 0&&i===t||this.engine.setFloat(this._uniforms[e],t)&&(this._valueCache[e]=t)}setVector2(e,t){this._cacheFloat2(e,t.x,t.y)&&(this.engine.setFloat2(this._uniforms[e],t.x,t.y)||(this._valueCache[e]=null))}setFloat2(e,t,i){this._cacheFloat2(e,t,i)&&(this.engine.setFloat2(this._uniforms[e],t,i)||(this._valueCache[e]=null))}setVector3(e,t){this._cacheFloat3(e,t.x,t.y,t.z)&&(this.engine.setFloat3(this._uniforms[e],t.x,t.y,t.z)||(this._valueCache[e]=null))}setFloat3(e,t,i,s){this._cacheFloat3(e,t,i,s)&&(this.engine.setFloat3(this._uniforms[e],t,i,s)||(this._valueCache[e]=null))}setVector4(e,t){this._cacheFloat4(e,t.x,t.y,t.z,t.w)&&(this.engine.setFloat4(this._uniforms[e],t.x,t.y,t.z,t.w)||(this._valueCache[e]=null))}setQuaternion(e,t){this._cacheFloat4(e,t.x,t.y,t.z,t.w)&&(this.engine.setFloat4(this._uniforms[e],t.x,t.y,t.z,t.w)||(this._valueCache[e]=null))}setFloat4(e,t,i,s,n){this._cacheFloat4(e,t,i,s,n)&&(this.engine.setFloat4(this._uniforms[e],t,i,s,n)||(this._valueCache[e]=null))}setColor3(e,t){this._cacheFloat3(e,t.r,t.g,t.b)&&(this.engine.setFloat3(this._uniforms[e],t.r,t.g,t.b)||(this._valueCache[e]=null))}setColor4(e,t,i){this._cacheFloat4(e,t.r,t.g,t.b,i)&&(this.engine.setFloat4(this._uniforms[e],t.r,t.g,t.b,i)||(this._valueCache[e]=null))}setDirectColor4(e,t){this._cacheFloat4(e,t.r,t.g,t.b,t.a)&&(this.engine.setFloat4(this._uniforms[e],t.r,t.g,t.b,t.a)||(this._valueCache[e]=null))}_getVertexShaderCode(){return this.vertexShader?this.engine._getShaderSource(this.vertexShader):null}_getFragmentShaderCode(){return this.fragmentShader?this.engine._getShaderSource(this.fragmentShader):null}}});function Le(r,e=!1){if(!(e&&qT[r]))return qT[r]=!0,`${r} needs to be imported before as it contains a side-effect required by your code.`}function Fe(r,e,t=!1){let i=function(){if((t||PN)&&CN===0){let s=`${r}.${e}`;ZT[s]||(ZT[s]=!0,console.warn(`[Babylon.js] ${s}() requires a side-effect import. See: https://doc.babylonjs.com/setup/treeshaking`))}};return i.__isSideEffectStub=!0,i}function Rs(r){return r?!r.__isSideEffectStub:!1}function et(r,e){return{get(){},set(t){Object.defineProperty(this,e,{value:t,writable:!0,configurable:!0,enumerable:!0})},configurable:!0,enumerable:!0}}var qT,ZT,PN,CN,Zt=k(()=>{qT={};ZT={},PN=!1,CN=0});function dl(r,e,t=""){return t+(e?e+`
 `:"")+r}function ml(r,e,t,i,s,n,a){let o=a||rs.loadFile;if(!o)throw Le("FileTools");return o(r,e,t,i,s,n)}function _l(r,e,t,i){if(r){e?r.IS_NDC_HALF_ZRANGE="":delete r.IS_NDC_HALF_ZRANGE,t?r.USE_REVERSE_DEPTHBUFFER="":delete r.USE_REVERSE_DEPTHBUFFER,i?r.USE_EXACT_SRGB_CONVERSIONS="":delete r.USE_EXACT_SRGB_CONVERSIONS;return}else{let s="";return e&&(s+="#define IS_NDC_HALF_ZRANGE"),t&&(s&&(s+=`
 `),s+="#define USE_REVERSE_DEPTHBUFFER"),i&&(s&&(s+=`
@@ -7596,10 +7717,10 @@ function classifyAll(text){
   return { votes, council, symveto, rocveto, hybrid2: hybrid2(text) };
 }
 const SHIELDS = {
-  council: { name:"Council of 7 — raw majority", acc:"61.7%", wrong:"16.3%", note:"The clone bloc (Python=BQN=C++) nullifies the parliament. Measured 185/300, 49 wrong actions." },
-  symveto: { name:"+ ¬ veto — symbol guards the cues", acc:"68.7%", wrong:"9.0%", note:"On cue phrases (don't / never / not…), a ¬-seat abstain vetoes the majority. Measured 206/300, 27 wrong." },
-  rocveto: { name:"+ Roc veto — maximum restraint", acc:"55.7%", wrong:"3.7%", note:"The Roc rules seat can veto ANY action. Safest shield in the lab, and it costs accuracy. Measured 167/300, only 11 wrong." },
-  hybrid2: { name:"Hybrid2 — rulebook + ¬ heart (no vote)", acc:"73.0%", wrong:"10.0%", note:"No parliament at all: the C# rulebook wrapped around the symbol model. The council's measured ceiling. 219/300, 30 wrong." }
+  council: { name:"Council of 7 — raw majority", acc:"61.7%", wrong:"16.3%", note:"Three voters often agree. 185 correct of 300, 49 wrong actions, 66 missed actions." },
+  symveto: { name:"+ ¬ veto — symbol guards the cues", acc:"68.7%", wrong:"9.0%", note:"A negation cue can veto the majority. 206 correct of 300, 27 wrong actions, 67 missed actions." },
+  rocveto: { name:"+ Roc veto — maximum restraint", acc:"55.7%", wrong:"3.7%", note:"Roc rules can veto any action. 167 correct of 300, 11 wrong actions, 122 missed actions." },
+  hybrid2: { name:"Hybrid2 — rulebook + ¬ heart (no vote)", acc:"73.0%", wrong:"10.0%", note:"This rule combines a rulebook with the symbol model. 219 correct of 300, 30 wrong actions, 51 missed actions." }
 };
 
 // ==CORE-END==
@@ -7619,24 +7740,72 @@ const SHIELDS = {
     const s = SHIELDS[shield];
     $("shieldStats").innerHTML = `<b>${s.name}</b><br>accuracy <b>${s.acc}</b> · wrong-action <b>${s.wrong}</b><br>${s.note}`;
   }
-  document.querySelectorAll("#shields button").forEach(b => b.addEventListener("click", () => {
-    shield = b.dataset.shield;
-    document.querySelectorAll("#shields button").forEach(x => x.classList.toggle("on", x === b));
+  function selectShield(key){
+    shield = key;
+    document.querySelectorAll("#shields button").forEach(button => {
+      const active = button.dataset.shield === key;
+      button.classList.toggle("on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     shieldStats();
-    if (window.__showVotes) window.__showVotes($("phrase").value || "wave", shield);
+  }
+  function busy(active){
+    document.querySelectorAll("#panel button, #phrase").forEach(control => control.disabled = active);
+  }
+  document.querySelectorAll("#shields button").forEach(button => button.addEventListener("click", () => {
+    selectShield(button.dataset.shield);
+    $("gauntletOut").textContent = "";
+    window.__showVotes($("phrase").value || "wave", shield);
   }));
-  shieldStats();
+  selectShield("council");
 
   function panelVerdict(text, verdictKey){
     const r = classifyAll(text);
     const verdict = verdictKey === "hybrid2" ? r.hybrid2 : r[verdictKey];
-    $("verdict").innerHTML = `Verdict (<b>${SHIELDS[shield].name.split(" — ")[0]}</b>): <b style="color:#fff">${verdict}</b>`;
+    $("verdict").innerHTML = `Verdict (<b>${SHIELDS[verdictKey].name.split(" — ")[0]}</b>): <b style="color:#fff">${verdict}</b>`;
     const lines = SEATS.map(n => `${DISPLAY[n].padEnd(9)} ${r.votes[n]}`).join("\n") + `\nRoc       ${r.votes.roc} (veto seat)`;
     $("votes").textContent = `“${text}”\n` + lines + `\ncouncil ${r.council} · +¬veto ${r.symveto} · +roc ${r.rocveto} · hybrid2 ${r.hybrid2}`;
     return r;
   }
-  $("classify").addEventListener("click", () => { const t = $("phrase").value || "wave"; panelVerdict(t, shield); if (window.__showVotes) window.__showVotes(t, shield); });
+  window.__showVotes = panelVerdict;
+  $("classify").addEventListener("click", () => {
+    $("gauntletOut").textContent = "";
+    window.__showVotes($("phrase").value || "wave", shield);
+  });
   $("phrase").addEventListener("keydown", e => { if (e.key === "Enter") $("classify").click(); });
+
+  // Both text and WebGL modes use the same classifiers and example labels.
+  $("flip").addEventListener("click", async () => {
+    busy(true);
+    try {
+      $("phrase").value = "don't dance";
+      selectShield("council");
+      window.__showVotes("don't dance", shield);
+      $("gauntletOut").textContent = "The council votes DANCE. Now enable the symbol veto.";
+      await new Promise(resolve => setTimeout(resolve, 1400));
+      selectShield("symveto");
+      window.__showVotes("don't dance", shield);
+      $("gauntletOut").textContent = "The symbol veto changes DANCE to ABSTAIN. Across 300 rows, wrong actions fall from 49 to 27 and missed actions rise from 66 to 67.";
+    } finally { busy(false); }
+  });
+  function scoreExamples(){
+    let correct = 0, wrong = 0, missed = 0;
+    for (const [text, label] of STORM) {
+      const answer = classifyAll(text)[shield];
+      if (answer === label) correct++;
+      else if (answer === "abstain") missed++;
+      else wrong++;
+    }
+    $("gauntletOut").textContent = `${STORM.length} examples · ${correct} correct · ${wrong} wrong actions · ${missed} missed actions`;
+  }
+  function textMode(){
+    document.body.classList.add("text-mode");
+    $("fallback").style.display = "block";
+    $("perf").textContent = "engine: fallback:no-webgl — text mode";
+    window.__showVotes = panelVerdict;
+    $("gauntlet").onclick = scoreExamples;
+    panelVerdict($("phrase").value || "wave", shield);
+  }
 
   // ---------- Babylon scene ----------
   let engine = null, scene = null;
@@ -7644,9 +7813,7 @@ const SHIELDS = {
     if (typeof BABYLON === "undefined" || !BABYLON.Engine) throw new Error("engine bundle missing");
     engine = new BABYLON.Engine($("scene"), true, { preserveDrawingBuffer: PDB, stencil: true });
   } catch (err) {
-    $("fallback").style.display = "block";
-    $("perf").textContent = "engine: fallback:no-webgl — the council still votes in text above; the stage needs WebGL.";
-    panelVerdict("don't dance", "council");
+    textMode();
     return;
   }
   try {
@@ -7796,26 +7963,14 @@ const SHIELDS = {
     return r;
   };
 
-  // FLIP
-  $("flip").addEventListener("click", async () => {
-    $("phrase").value = "don't dance";
-    window.__showVotes("don't dance", "council");
-    $("gauntletOut").textContent = "The council alone says DANCE — six engines never learned the word “don't”. Watch the ¬ seat…";
-    await new Promise(r => setTimeout(r, 1400));
-    shield = "symveto";
-    document.querySelectorAll("#shields button").forEach(x => x.classList.toggle("on", x.dataset.shield === "symveto"));
-    shieldStats();
-    window.__showVotes("don't dance", "symveto");
-    $("gauntletOut").textContent = "FLIPPED. The ¬ seat abstains on the cue, the veto lands, the crystal dies down to ABSTAIN. That one symbol moved the whole council from 16.3% wrong-action to 9.0% — measured, not staged: both endpoints are the real models on this phrase.";
-  });
-
   // GAUNTLET — clock-driven fall inside the render loop (dt clamped), no timer chain
   let gauntlet = null;
-  $("gauntlet").addEventListener("click", () => {
+  $("gauntlet").onclick = () => {
+    if (REDUCED) return scoreExamples();
     if (gauntlet) return;
     gauntlet = { i: 0, through: 0, correct: 0, held: 0, phase: "show", t: 0, verdict: null, expected: null };
-    $("gauntlet").disabled = true;
-  });
+    busy(true);
+  };
   function gauntletStep(dt){
     const g = gauntlet; if (!g) return;
     g.t += dt;
@@ -7848,7 +8003,9 @@ const SHIELDS = {
         g.i++;
         if (g.i >= STORM.length){
           $("gauntletOut").textContent += `\nStorm over. On the full 300 this shield measures ${SHIELDS[shield].acc} acc / ${SHIELDS[shield].wrong} wrong-action — try the same storm under a different shield and watch the hits change.`;
-          gauntlet = null; $("gauntlet").disabled = false;
+          gauntlet = null;
+          busy(false);
+          window.__showVotes($("phrase").value || "wave", shield);
         } else g.phase = "show";
       }
     }
@@ -7867,12 +8024,12 @@ const SHIELDS = {
 
   // camera fit: hero sits in the clear area per breakpoint
   function fitCamera(){
-    const w = innerWidth, h = innerHeight, aspect = w / h;
+    const aspect = $("scene").clientWidth / Math.max(1, $("scene").clientHeight);
     if (aspect < 1){ camera.radius = 23.0 / aspect; camera.target.set(0, 1.0, 0); camera.beta = 1.12; }
-    else { camera.radius = 24.5; camera.target.set(2.3, 1.2, 0); camera.beta = 1.02; }
+    else { camera.radius = 24.5; camera.target.set(0, 1.2, 0); camera.beta = 1.02; }
   }
   fitCamera();
-  addEventListener("resize", () => { engine.resize(); fitCamera(); });
+  addEventListener("resize", () => { engine.resize(); fitCamera(); if (REDUCED) scene.render(); });
 
   // perf line + adaptive resolution (floor: render scale 0.75, gentle steps, 1 s timer)
   let scaleLevel = 1;
@@ -7908,10 +8065,8 @@ const SHIELDS = {
   else engine.runRenderLoop(animate);
 
   window.__showVotes("don't dance", "council");
-  panelVerdict("don't dance", "council");
   } catch (e) {
-    $("perf").textContent = "engine error: " + (e && e.message ? e.message : e);
-    panelVerdict("don't dance", "council");
+    textMode();
   }
 })();
 </script>
